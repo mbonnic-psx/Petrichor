@@ -1,0 +1,68 @@
+/* Petrichor — GENERATED FILE. DO NOT EDIT.
+   Edit the matching file in src/ and run ./src/build.sh */
+
+/* ══ 00-tokens.css ══════════════════════════════════ */
+/* ─────────────────────────────────────────────────────────────
+   00-tokens.css — palette and geometry primitives.
+
+   This is the ONLY file permitted to contain raw hex values.
+   Everything downstream references these variables by name.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  /* Palette — see CLAUDE.md for the role of each token. */
+  --ptr-abyss:     #12151b; /* deepest background, sidebars              */
+  --ptr-slate:     #1b2029; /* primary editor background                 */
+  --ptr-overcast:  #252c37; /* panels, modals, code blocks               */
+  --ptr-drizzle:   #3a4553; /* borders, dividers, inactive UI            */
+  --ptr-mist:      #a8b3c1; /* muted and secondary text                  */
+  --ptr-pane:      #dce3ec; /* normal text — daylight through wet glass  */
+  --ptr-strike:    #ffd97a; /* lightning accent — interactive ONLY       */
+  --ptr-verdigris: #6fb3a8; /* secondary accent — tags, internal links   */
+
+  /* Geometry */
+  --ptr-radius-s: 4px;
+  --ptr-radius-m: 8px;
+  --ptr-radius-l: 12px;
+}
+
+/* Light-mode palette tokens land here when the .theme-light pass
+   happens. Dark is authored first; light is a full pass, not a
+   set of inverted afterthoughts. */
+
+/* ══ 01-base.css ══════════════════════════════════ */
+/* ─────────────────────────────────────────────────────────────
+   01-base.css — recolor Obsidian through its own CSS variables.
+
+   Tier 1: always on. Ships alone as a complete, usable theme.
+
+   SCAFFOLD STATE: this is the minimum mapping needed to prove the
+   build/reload loop works. The full variable sweep and the
+   .theme-light pass are the next chunk of work.
+   ───────────────────────────────────────────────────────────── */
+
+.theme-dark {
+  /* Surfaces */
+  --background-primary:       var(--ptr-slate);
+  --background-primary-alt:   var(--ptr-abyss);
+  --background-secondary:     var(--ptr-abyss);
+  --background-secondary-alt: var(--ptr-overcast);
+
+  /* Text */
+  --text-normal: var(--ptr-pane);
+  --text-muted:  var(--ptr-mist);
+  --text-faint:  var(--ptr-drizzle);
+
+  /* Accents — --ptr-strike marks things you can click, nothing else. */
+  --text-accent:        var(--ptr-strike);
+  --text-accent-hover:  var(--ptr-strike);
+  --interactive-accent: var(--ptr-strike);
+
+  /* Yellow is a light accent; anything sitting on it needs dark text
+     or the contrast collapses. Legibility beats mood. */
+  --text-on-accent: var(--ptr-abyss);
+
+  /* Structure */
+  --background-modifier-border: var(--ptr-drizzle);
+}
+
