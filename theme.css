@@ -723,3 +723,241 @@ body {
   box-shadow: 0 12px 32px var(--ptr-cast);
 }
 
+/* ══ 03-motion.css ══════════════════════════════════ */
+/* ─────────────────────────────────────────────────────────────
+   03-motion.css — rainfall and lightning.
+
+   Tier 3: OFF BY DEFAULT. Everything here is gated behind
+   body.petrichor-rain, which the theme never sets itself. The class
+   arrives from Style Settings once that lands (post-1.0), or from a
+   user snippet until then. Nobody gets weather they did not ask for.
+
+   The whole file also sits inside a single
+   @media (prefers-reduced-motion: no-preference).
+
+   That placement is deliberate and it is not the same as disabling
+   the animations. The *elements* live inside the query too, so under
+   reduced motion the rain is never painted at all. Had only the
+   animations been gated, a reduced-motion user would get a frozen
+   field of streaks pinned across their editor — worse than no rain
+   and much worse than a theme that simply stays still.
+
+   Nothing below animates top, left, width or height. Rain is a
+   translateY loop; lightning is opacity. Both are compositor-only.
+
+   ── How the rain is built, and why it looks scattered ────────
+   Two earlier versions of this file failed in instructive ways.
+   The first was one element, one stripe, one speed: scrolling
+   wallpaper. The second cut the stripes into dashes with a
+   repeating mask — but a mask is shared by everything on the
+   element, so every streak broke at the same y and whole rows of
+   drops fell in lockstep.
+
+   So: no masks. Each background layer is now a tile containing a
+   single drop — a small elliptical radial gradient at its own
+   (x, y) — and each layer tiles at a different size. Because the
+   tile widths and heights share no common rhythm, the drops from
+   different layers never line up, horizontally or vertically; the
+   same interference that makes moiré is what scatters the field.
+   Eight tile populations across three elements is enough that no
+   row or column ever reads.
+
+   The three elements exist because one element carries one
+   transform, so everything on it falls at exactly one speed. Speed
+   spread is what reads as depth: near rain is fast, bright and
+   long; far rain is slow, faint and short. The spread here is
+   3.4x, matching what a per-drop random speed produces in the
+   canvas implementations this is modelled on.
+
+   Each element is rotated a degree or two, all leaning the same
+   way — drops are drawn vertical in their tiles, and the rotation
+   tilts drop and travel direction together, so the slant of a
+   streak always matches the direction it moves. Wind, not a
+   pattern.
+
+   ── The seamless-loop invariant ──────────────────────────────
+   Per element: every tile height must divide the translate
+   distance, so each cycle lands the field exactly on itself. The
+   numbers are listed above each element as
+     rows h A/B/C · translate D
+   and D%h == 0 must hold for every h. Break that and the loop
+   visibly jumps once per cycle.
+
+   Coverage geometry: each element extends 160px past every edge
+   (rotation swings the corners in) and a further D past the
+   bottom. The animation runs from translateY(-D) to 0 — the
+   element starts high and slides down — so without that extra D
+   of skirt the bottom strip of the window is bare at the start of
+   every cycle. That was a shipped bug: rain that flickered and
+   thinned at the bottom of the screen while the top stayed fluid.
+   ───────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ── Colour, per mode ──────────────────────────────────────── */
+  body.petrichor-rain.theme-dark {
+    --ptr-rain: rgba(var(--ptr-mist-rgb), 0.85);
+    --ptr-flash: rgba(var(--ptr-strike-rgb), 0.5);
+  }
+
+  body.petrichor-rain.theme-light {
+    /* Rain changes sign between modes: mist grey lifts off the dark
+       editor, but on daylight it has to darken or it disappears. */
+    --ptr-rain: rgba(var(--ptr-shadow-rgb), 0.65);
+    /* A bright flash on an already-bright page is nearly invisible,
+       so daylight lightning works by darkening — the sky closing
+       over rather than opening up. */
+    --ptr-flash: rgba(var(--ptr-ink-rgb), 0.22);
+  }
+
+  /* ── Rain: shared ────────────────────────────────────────────
+     POINTER-EVENTS: NONE IS LOAD-BEARING on every one of these.
+     They cover the entire window, and without it every click in the
+     app lands on the rain instead of the UI.
+
+     Fixed to the viewport, not fitted to a pane: weather falls past
+     the whole window, sidebars and status bar included. Verified
+     against Obsidian's own stylesheet: the sidebar splits carry no
+     z-index and nothing on the ancestor chain creates a fixed-
+     position containing block, so viewport-fixed pseudos on these
+     anchors genuinely cover the window.
+
+     One step above --layer-status-bar rather than at it: the status
+     bar sets that exact z-index itself, and a tie is resolved by
+     tree order — which would put rain behind the status bar or in
+     front of it depending on which pseudo-element hosts the layer.
+     +1 keeps all of the weather consistently above the chrome and
+     still far below popovers (30), modals (50) and menus (65),
+     which must never have weather over them. */
+  body.petrichor-rain .workspace::after,
+  body.petrichor-rain .app-container::before,
+  body.petrichor-rain .app-container::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: calc(var(--layer-status-bar) + 1);
+    background-repeat: repeat;
+    will-change: transform;
+  }
+
+  /* ── Rain: near ──────────────────────────────────────────────
+     Fast, brightest, longest drops.
+     rows h 320/240/480 · translate 960 */
+  body.petrichor-rain .workspace::after {
+    inset: -160px -160px -1120px; /* 960 + 160 skirt */
+    background-image:
+      radial-gradient(1.7px 26px at 25% 30%, var(--ptr-rain) 0 30%, transparent),
+      radial-gradient(1.5px 22px at 70% 65%, var(--ptr-rain) 0 30%, transparent),
+      radial-gradient(1.6px 24px at 45% 85%, var(--ptr-rain) 0 30%, transparent);
+    background-size: 380px 320px, 520px 240px, 300px 480px;
+    opacity: 0.32;
+    animation: ptr-rain-near 4.25s linear infinite;
+  }
+
+  /* ── Rain: mid ───────────────────────────────────────────────
+     rows h 420/280/210 · translate 840 */
+  body.petrichor-rain .app-container::before {
+    inset: -160px -160px -1000px; /* 840 + 160 skirt */
+    background-image:
+      radial-gradient(1.3px 17px at 15% 55%, var(--ptr-rain) 0 30%, transparent),
+      radial-gradient(1.2px 15px at 60% 20%, var(--ptr-rain) 0 30%, transparent),
+      radial-gradient(1.3px 16px at 85% 75%, var(--ptr-rain) 0 30%, transparent);
+    background-size: 480px 420px, 380px 280px, 560px 210px;
+    opacity: 0.22;
+    animation: ptr-rain-mid 7s linear infinite;
+  }
+
+  /* ── Rain: far ───────────────────────────────────────────────
+     Slow, faintest, shortest. Reads as distance, not detail.
+     rows h 300/200 · translate 600 */
+  body.petrichor-rain .app-container::after {
+    inset: -160px -160px -760px; /* 600 + 160 skirt */
+    background-image:
+      radial-gradient(1px 11px at 35% 40%, var(--ptr-rain) 0 30%, transparent),
+      radial-gradient(0.9px 9px at 80% 10%, var(--ptr-rain) 0 30%, transparent);
+    background-size: 460px 300px, 340px 200px;
+    opacity: 0.15;
+    animation: ptr-rain-far 9s linear infinite;
+  }
+
+  /* Three distances, three speeds: 226, 120 and 67 px/s. The
+     rotation is constant through each animation — only translateY
+     interpolates — but it has to be restated in both keyframes
+     because transform is a single property. */
+  @keyframes ptr-rain-near {
+    from { transform: rotate(1.8deg) translateY(-960px); }
+    to   { transform: rotate(1.8deg) translateY(0); }
+  }
+
+  @keyframes ptr-rain-mid {
+    from { transform: rotate(1.2deg) translateY(-840px); }
+    to   { transform: rotate(1.2deg) translateY(0); }
+  }
+
+  @keyframes ptr-rain-far {
+    from { transform: rotate(0.7deg) translateY(-600px); }
+    to   { transform: rotate(0.7deg) translateY(0); }
+  }
+
+  /* ── Lightning ───────────────────────────────────────────────
+     Two independent layers rather than one, because a single CSS
+     animation is a loop and a loop is a metronome. Their periods are
+     coprime (23s and 37s), so the combined pattern does not repeat
+     for 851 seconds — over fourteen minutes. Within each cycle the
+     flashes sit at uneven percentages and each one flickers rather
+     than pulsing cleanly: bright, almost out, bright again, gone.
+     Real strikes stutter, and the stutter is most of what sells it.
+
+     Weighted to the top of the screen rather than filling it flat.
+     Light from a storm comes from the sky, and an even wash over the
+     whole window reads as the monitor blinking. */
+  body.petrichor-rain::before,
+  body.petrichor-rain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: calc(var(--layer-status-bar) + 1);
+    background: linear-gradient(to bottom, var(--ptr-flash), transparent 65%);
+    opacity: 0;
+    will-change: opacity;
+  }
+
+  /* Distant sheet lightning: slower, softer, no hard edge. */
+  body.petrichor-rain::before {
+    animation: ptr-lightning-far 23s ease-out infinite;
+  }
+
+  /* The near strike: sharper, brighter, and rarer. */
+  body.petrichor-rain::after {
+    animation: ptr-lightning-near 37s ease-out infinite;
+  }
+
+  @keyframes ptr-lightning-far {
+    0%, 18.9%   { opacity: 0; }
+    19%         { opacity: 0.22; }
+    19.8%       { opacity: 0.04; }
+    20.4%       { opacity: 0.16; }
+    22%         { opacity: 0; }
+    63.4%       { opacity: 0; }
+    63.7%       { opacity: 0.14; }
+    65.2%       { opacity: 0; }
+    100%        { opacity: 0; }
+  }
+
+  @keyframes ptr-lightning-near {
+    0%, 40.1%   { opacity: 0; }
+    40.3%       { opacity: 0.5; }
+    40.7%       { opacity: 0.06; }
+    41.1%       { opacity: 0.38; }
+    41.5%       { opacity: 0.1; }
+    42.6%       { opacity: 0; }
+    88.2%       { opacity: 0; }
+    88.4%       { opacity: 0.3; }
+    89%         { opacity: 0.05; }
+    89.4%       { opacity: 0.18; }
+    90.8%       { opacity: 0; }
+    100%        { opacity: 0; }
+  }
+}
+
