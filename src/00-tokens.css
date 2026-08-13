@@ -30,6 +30,41 @@
   --ptr-radius-l: 12px;
 }
 
-/* Light-mode palette tokens land here when the .theme-light pass
-   happens. Dark is authored first; light is a full pass, not a
-   set of inverted afterthoughts. */
+/* ── Light palette ──────────────────────────────────────────────
+   Overcast daylight: the view out of the same window, at noon,
+   still raining.
+
+   A full pass, not inverted dark. The tokens carry their own names
+   because their roles are their own — nothing here is "abyss, but
+   pale". They live under .theme-light so both palettes can coexist;
+   the dark tokens above stay resolvable in either mode, which the
+   highlight wash below depends on.
+
+   Ordered lightest to darkest, the reverse of the dark palette. */
+.theme-light {
+  --ptr-daylight: #f6f8fb; /* primary editor background — the lit page  */
+  --ptr-vapor:    #edf1f7; /* panels, modals, code blocks               */
+  --ptr-haze:     #e0e6ee; /* deepest background, sidebars              */
+  --ptr-graphite: #c3cdda; /* borders, dividers, inactive UI            */
+  --ptr-shadow:   #5d6a7a; /* muted and secondary text                  */
+  --ptr-ink:      #2b333e; /* normal text — wet slate, never pure black */
+
+  /* Both accents are re-cut for light, not reused. The dark strike
+     (#ffd97a) lands at 3.4:1 on a pale ground — fine as a glow on
+     black, illegible as link text at noon. These are the same two
+     hues driven down in lightness until they clear 4.5:1 on both
+     pale surfaces they have to sit on, --ptr-daylight and the
+     --ptr-vapor of a code block:
+
+       strike-day     4.9:1 on daylight, 4.6:1 on vapor
+       verdigris-day  5.1:1 on daylight, 4.7:1 on vapor
+
+     Measured, not estimated. Strike wanted two extra steps of
+     darkness past where it looked right — amber goes illegible
+     before it looks wrong, which is the trap in a warm accent. */
+  --ptr-strike-day:    #916308; /* lightning through cloud — interactive ONLY */
+  --ptr-verdigris-day: #2d766a; /* secondary accent — tags, internal links    */
+
+  --ptr-strike-day-h: 40;    --ptr-strike-day-s: 90%; --ptr-strike-day-l: 30%;
+  --ptr-verdigris-day-h: 170; --ptr-verdigris-day-s: 45%; --ptr-verdigris-day-l: 32%;
+}

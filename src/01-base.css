@@ -3,21 +3,60 @@
 
    Tier 1: always on. Ships alone as a complete, usable theme.
 
-   Two layers, in this order:
+   Three blocks:
 
-     1. The base ramp and accent channels. Obsidian derives most of
-        its own variables from --color-base-* and --accent-h/s/l, so
-        setting these recolors hundreds of surfaces we never name —
-        including UI that ships in future versions.
-     2. Named overrides for everything the derivation gets wrong for
-        Petrichor, or that carries palette intent the ramp cannot.
+     body          — everything that is not a colour. Type scale,
+                     weights, radii. Identical in both modes, so it
+                     is declared once rather than kept in sync twice.
+     .theme-dark   — colour only.
+     .theme-light  — colour only.
 
-   Layer 2 assignments come after layer 1 in the same block and win.
-   Keep that order.
-
-   The .theme-light pass is still outstanding.
+   Each colour block runs in the same order: ramp and accent channels
+   first, so Obsidian's own derivations recolour surfaces we never
+   name, then named overrides for what the derivation gets wrong.
+   Overrides come after the ramp in the same block and win. Keep that
+   order.
    ───────────────────────────────────────────────────────────── */
 
+/* ══ Shared: type and geometry ═══════════════════════════════════
+   No colours below this line until the theme blocks. */
+body {
+  /* The scale has to still read as a scale at h5/h6, which is where
+     stock Obsidian flattens out. Size carries the hierarchy at the
+     top; at the bottom it runs out of room and colour takes over —
+     see the per-mode heading colours, where h5/h6 drop to muted. */
+  --h1-size: 1.75em;
+  --h2-size: 1.45em;
+  --h3-size: 1.25em;
+  --h4-size: 1.1em;
+  --h5-size: 1em;
+  --h6-size: 0.9em;
+
+  --h1-weight: 650;
+  --h2-weight: 600;
+  --h3-weight: 600;
+  --h4-weight: 600;
+  --h5-weight: 600;
+  --h6-weight: 600;
+
+  --h6-variant: small-caps;
+
+  /* Leading tightens as the heading grows — a 1.75em line at body
+     leading looks unset. */
+  --h1-line-height: 1.2;
+  --h2-line-height: 1.25;
+  --h3-line-height: 1.3;
+
+  --code-size: 0.9em;
+  --tag-radius: var(--ptr-radius-s);
+
+  --link-unresolved-opacity: 0.6;
+
+  /* The gutter behind the thumb stays out of the way in both modes. */
+  --scrollbar-bg: transparent;
+}
+
+/* ══ Dark ════════════════════════════════════════════════════════ */
 .theme-dark {
   /* ── 1. Ramp ────────────────────────────────────────────────
      Obsidian's neutral ramp runs 00 (darkest in dark mode) to 100
@@ -73,9 +112,8 @@
   --text-accent-hover: var(--ptr-strike);
 
   /* Strike is a light accent; anything sitting on it needs dark text
-     or the contrast collapses. Legibility beats mood. Obsidian asks
-     for both directions — -inverted is what it reaches for when it
-     knows the accent is light. */
+     or the contrast collapses. Legibility beats mood. Both directions
+     get the same answer because we control what the accent is. */
   --text-on-accent:          var(--ptr-abyss);
   --text-on-accent-inverted: var(--ptr-abyss);
 
@@ -107,7 +145,6 @@
   --link-color:                var(--ptr-verdigris);
   --link-color-hover:          var(--ptr-verdigris);
   --link-unresolved-color:     var(--ptr-mist);
-  --link-unresolved-opacity:   0.6;
   --link-external-color:       var(--ptr-strike);
   --link-external-color-hover: var(--ptr-strike);
 
@@ -116,42 +153,17 @@
   --tag-background:       var(--ptr-overcast);
   --tag-background-hover: var(--ptr-drizzle);
   --tag-border-color:     var(--ptr-drizzle);
-  --tag-radius:           var(--ptr-radius-s);
 
   /* ── 6. Headings ───────────────────────────────────────────
-     The scale has to still read as a scale at h5/h6, which is where
-     stock Obsidian flattens out. Size carries the hierarchy at the
-     top, colour takes over at the bottom: h1–h4 sit at full pane,
-     h5–h6 drop to mist so they separate from body text by weight and
-     tone rather than by a size difference too small to perceive. */
+     h1–h4 at full text weight, h5–h6 dropping to muted so they
+     separate from body copy by tone once the size difference is too
+     small to perceive. Scale itself lives in the shared block. */
   --h1-color: var(--ptr-pane);
   --h2-color: var(--ptr-pane);
   --h3-color: var(--ptr-pane);
   --h4-color: var(--ptr-pane);
   --h5-color: var(--ptr-mist);
   --h6-color: var(--ptr-mist);
-
-  --h1-size: 1.75em;
-  --h2-size: 1.45em;
-  --h3-size: 1.25em;
-  --h4-size: 1.1em;
-  --h5-size: 1em;
-  --h6-size: 0.9em;
-
-  --h1-weight: 650;
-  --h2-weight: 600;
-  --h3-weight: 600;
-  --h4-weight: 600;
-  --h5-weight: 600;
-  --h6-weight: 600;
-
-  --h6-variant: small-caps;
-
-  /* Leading tightens as the heading grows — a 1.75em line at body
-     leading looks unset. */
-  --h1-line-height: 1.2;
-  --h2-line-height: 1.25;
-  --h3-line-height: 1.3;
 
   /* The #'s themselves, in live preview. Faint enough to ignore. */
   --heading-formatting: var(--ptr-drizzle);
@@ -161,10 +173,9 @@
      conventional seven-colour syntax scheme, and inventing five more
      hues would break the palette to serve a minority of notes.
      Structure comes from weight of colour, not hue: identifiers at
-     full pane, syntactic furniture receding to mist, the two accents
-     marking the parts you actually scan for. */
+     full text colour, syntactic furniture receding to muted, the two
+     accents marking the parts you actually scan for. */
   --code-background: var(--ptr-overcast);
-  --code-size:       0.9em;
 
   --code-normal:      var(--ptr-pane);
   --code-comment:     var(--ptr-mist);
@@ -191,8 +202,8 @@
   --table-header-border-color:     var(--ptr-drizzle);
 
   /* ── 9. Window chrome ──────────────────────────────────────
-     All of it drops back to abyss so the editor is the only lit
-     surface in the frame. */
+     All of it drops back to the deepest surface so the editor is the
+     only lit thing in the frame. */
   --titlebar-background:         var(--ptr-abyss);
   --titlebar-background-focused: var(--ptr-abyss);
   --titlebar-border-color:       var(--ptr-drizzle);
@@ -206,19 +217,18 @@
   --status-bar-border-color: var(--ptr-drizzle);
   --status-bar-text-color:   var(--ptr-mist);
 
-  --tab-container-background:       var(--ptr-abyss);
-  --tab-background-active:          var(--ptr-slate);
-  --tab-text-color:                 var(--ptr-mist);
-  --tab-text-color-active:          var(--ptr-mist);
-  --tab-text-color-focused:         var(--ptr-mist);
-  --tab-text-color-focused-active:  var(--ptr-pane);
-  --tab-divider-color:              var(--ptr-drizzle);
-  --tab-outline-color:              var(--ptr-drizzle);
+  --tab-container-background:      var(--ptr-abyss);
+  --tab-background-active:         var(--ptr-slate);
+  --tab-text-color:                var(--ptr-mist);
+  --tab-text-color-active:         var(--ptr-mist);
+  --tab-text-color-focused:        var(--ptr-mist);
+  --tab-text-color-focused-active: var(--ptr-pane);
+  --tab-divider-color:             var(--ptr-drizzle);
+  --tab-outline-color:             var(--ptr-drizzle);
 
   --divider-color:       var(--ptr-drizzle);
   --divider-color-hover: var(--ptr-strike);
 
-  --scrollbar-bg:              transparent;
   --scrollbar-thumb-bg:        var(--ptr-drizzle);
   --scrollbar-active-thumb-bg: var(--ptr-mist);
 
@@ -236,7 +246,177 @@
   --graph-node-attachment: var(--ptr-mist);
 }
 
+/* ══ Light ═══════════════════════════════════════════════════════
+   Overcast daylight. Same structure as dark, section for section,
+   so the two can be diffed against each other.
+
+   "Low contrast" in the brief describes the chrome, not the prose.
+   Surfaces sit close together — daylight to haze is four steps of
+   nothing much — while body text holds 12:1 against its background.
+   A washed-out grey-on-grey note would be exactly the four-hour
+   reading failure the whole theme is meant to avoid. */
+.theme-light {
+  /* ── 1. Ramp ────────────────────────────────────────────────
+     Runs the other way: 00 is the lightest stop in light mode. */
+  --color-base-00: var(--ptr-daylight);
+  --color-base-05: var(--ptr-daylight);
+  --color-base-10: var(--ptr-vapor);
+  --color-base-20: var(--ptr-vapor);
+  --color-base-25: var(--ptr-haze);
+  --color-base-30: var(--ptr-haze);
+  --color-base-35: var(--ptr-graphite);
+  --color-base-40: var(--ptr-graphite);
+  --color-base-50: var(--ptr-graphite);
+  --color-base-60: var(--ptr-shadow);
+  --color-base-70: var(--ptr-shadow);
+  --color-base-100: var(--ptr-ink);
+
+  --accent-h: var(--ptr-strike-day-h);
+  --accent-s: var(--ptr-strike-day-s);
+  --accent-l: var(--ptr-strike-day-l);
+  --color-accent: var(--ptr-strike-day);
+
+  /* ── 2. Surfaces ───────────────────────────────────────────
+     Same intent as dark, same explicit override: the editor is the
+     lit surface, the chrome recedes. Here that means the editor is
+     the brightest thing on screen and the sidebars step down. */
+  --background-primary:       var(--ptr-daylight);
+  --background-primary-alt:   var(--ptr-haze);
+  --background-secondary:     var(--ptr-haze);
+  --background-secondary-alt: var(--ptr-vapor);
+
+  --background-modifier-hover:        var(--ptr-vapor);
+  --background-modifier-active-hover: var(--ptr-graphite);
+  --background-modifier-border:       var(--ptr-graphite);
+  --background-modifier-border-hover: var(--ptr-shadow);
+  --background-modifier-border-focus: var(--ptr-strike-day);
+  --background-modifier-form-field:   var(--ptr-daylight);
+  --background-modifier-message:      var(--ptr-vapor);
+
+  /* ── 3. Text ───────────────────────────────────────────────── */
+  --text-normal: var(--ptr-ink);
+  --text-muted:  var(--ptr-shadow);
+  --text-faint:  var(--ptr-graphite);
+
+  --text-accent:       var(--ptr-strike-day);
+  --text-accent-hover: var(--ptr-strike-day);
+
+  /* The flip. Light mode's accent is a dark amber, so text sitting on
+     it has to go pale — the exact opposite of the dark block. This is
+     the single easiest thing to get wrong when mirroring: copy the
+     dark values across and every accent button becomes unreadable. */
+  --text-on-accent:          var(--ptr-daylight);
+  --text-on-accent-inverted: var(--ptr-daylight);
+
+  --caret-color: var(--ptr-strike-day);
+
+  --text-selection: hsla(var(--ptr-verdigris-day-h), var(--ptr-verdigris-day-s), var(--ptr-verdigris-day-l), 0.18);
+
+  /* Deliberately the *dark* strike token, not the light one. A
+     highlight is a wash of pigment, and pigment on white is pale
+     yellow — running the dark amber at alpha here would read as a
+     coffee stain. The dark tokens stay resolvable in light mode
+     precisely so this can reach for them. */
+  --text-highlight-bg: hsla(var(--ptr-strike-h), var(--ptr-strike-s), var(--ptr-strike-l), 0.55);
+
+  /* ── 4. Interactive ────────────────────────────────────────── */
+  --interactive-normal:       var(--ptr-vapor);
+  --interactive-hover:        var(--ptr-graphite);
+  --interactive-accent:       var(--ptr-strike-day);
+  --interactive-accent-hover: var(--ptr-strike-day);
+
+  /* ── 5. Links and tags ─────────────────────────────────────── */
+  --link-color:                var(--ptr-verdigris-day);
+  --link-color-hover:          var(--ptr-verdigris-day);
+  --link-unresolved-color:     var(--ptr-shadow);
+  --link-external-color:       var(--ptr-strike-day);
+  --link-external-color-hover: var(--ptr-strike-day);
+
+  --tag-color:            var(--ptr-verdigris-day);
+  --tag-color-hover:      var(--ptr-verdigris-day);
+  --tag-background:       var(--ptr-vapor);
+  --tag-background-hover: var(--ptr-graphite);
+  --tag-border-color:     var(--ptr-graphite);
+
+  /* ── 6. Headings ───────────────────────────────────────────── */
+  --h1-color: var(--ptr-ink);
+  --h2-color: var(--ptr-ink);
+  --h3-color: var(--ptr-ink);
+  --h4-color: var(--ptr-ink);
+  --h5-color: var(--ptr-shadow);
+  --h6-color: var(--ptr-shadow);
+
+  --heading-formatting: var(--ptr-graphite);
+
+  /* ── 7. Code ───────────────────────────────────────────────── */
+  --code-background: var(--ptr-vapor);
+
+  --code-normal:      var(--ptr-ink);
+  --code-comment:     var(--ptr-shadow);
+  --code-punctuation: var(--ptr-shadow);
+  --code-operator:    var(--ptr-shadow);
+  --code-keyword:     var(--ptr-verdigris-day);
+  --code-string:      var(--ptr-verdigris-day);
+  --code-function:    var(--ptr-ink);
+  --code-property:    var(--ptr-ink);
+  --code-tag:         var(--ptr-verdigris-day);
+  --code-value:       var(--ptr-ink);
+  --code-important:   var(--ptr-strike-day);
+
+  /* ── 8. Tables ─────────────────────────────────────────────── */
+  --table-header-background:       var(--ptr-vapor);
+  --table-header-background-hover: var(--ptr-graphite);
+  --table-header-color:            var(--ptr-shadow);
+  --table-text-color:              var(--ptr-ink);
+  --table-row-alt-background:      var(--ptr-vapor);
+  --table-row-background-hover:    var(--ptr-graphite);
+  --table-border-color:            var(--ptr-graphite);
+  --table-header-border-color:     var(--ptr-graphite);
+
+  /* ── 9. Window chrome ──────────────────────────────────────── */
+  --titlebar-background:         var(--ptr-haze);
+  --titlebar-background-focused: var(--ptr-haze);
+  --titlebar-border-color:       var(--ptr-graphite);
+  --titlebar-text-color:         var(--ptr-shadow);
+  --titlebar-text-color-focused: var(--ptr-ink);
+
+  --ribbon-background:           var(--ptr-haze);
+  --ribbon-background-collapsed: var(--ptr-haze);
+
+  --status-bar-background:   var(--ptr-haze);
+  --status-bar-border-color: var(--ptr-graphite);
+  --status-bar-text-color:   var(--ptr-shadow);
+
+  --tab-container-background:      var(--ptr-haze);
+  --tab-background-active:         var(--ptr-daylight);
+  --tab-text-color:                var(--ptr-shadow);
+  --tab-text-color-active:         var(--ptr-shadow);
+  --tab-text-color-focused:        var(--ptr-shadow);
+  --tab-text-color-focused-active: var(--ptr-ink);
+  --tab-divider-color:             var(--ptr-graphite);
+  --tab-outline-color:             var(--ptr-graphite);
+
+  --divider-color:       var(--ptr-graphite);
+  --divider-color-hover: var(--ptr-strike-day);
+
+  --scrollbar-thumb-bg:        var(--ptr-graphite);
+  --scrollbar-active-thumb-bg: var(--ptr-shadow);
+
+  /* ── 10. Graph ─────────────────────────────────────────────
+     The dark-mode problem inverts: nodes now risk being too pale to
+     see rather than too dark. Nodes go to full ink, and unresolved
+     drops to graphite — still visible on daylight, unlike a muted
+     grey that would disappear. */
+  --graph-line:            var(--ptr-graphite);
+  --graph-node:            var(--ptr-ink);
+  --graph-text:            var(--ptr-shadow);
+  --graph-node-unresolved: var(--ptr-graphite);
+  --graph-node-focused:    var(--ptr-strike-day);
+  --graph-node-tag:        var(--ptr-verdigris-day);
+  --graph-node-attachment: var(--ptr-shadow);
+}
+
 /* Status colours (--text-error, --text-success, --color-red …) are
-   left at Obsidian's defaults on purpose. They are semantic before
-   they are decorative: a sync failure has to read as a failure, and
-   no palette token means "wrong". */
+   left at Obsidian's defaults in both modes on purpose. They are
+   semantic before they are decorative: a sync failure has to read as
+   a failure, and no palette token means "wrong". */
