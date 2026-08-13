@@ -319,6 +319,12 @@ body {
   --divider-color:       var(--ptr-drizzle);
   --divider-color-hover: var(--ptr-strike);
 
+  /* Folders take the lightning accent — see the selector at the foot
+     of this file. Only folders have a collapse arrow, so this one is
+     a genuine folders-only variable and needs no selector. */
+  --nav-collapse-icon-color:           var(--ptr-strike);
+  --nav-collapse-icon-color-collapsed: var(--ptr-strike);
+
   --scrollbar-thumb-bg:        var(--ptr-drizzle);
   --scrollbar-active-thumb-bg: var(--ptr-mist);
 
@@ -489,6 +495,9 @@ body {
   --divider-color:       var(--ptr-graphite);
   --divider-color-hover: var(--ptr-strike-day);
 
+  --nav-collapse-icon-color:           var(--ptr-strike-day);
+  --nav-collapse-icon-color-collapsed: var(--ptr-strike-day);
+
   --scrollbar-thumb-bg:        var(--ptr-graphite);
   --scrollbar-active-thumb-bg: var(--ptr-shadow);
 
@@ -504,6 +513,29 @@ body {
   --graph-node-focused:    var(--ptr-strike-day);
   --graph-node-tag:        var(--ptr-verdigris-day);
   --graph-node-attachment: var(--ptr-shadow);
+}
+
+/* Folder names in the lightning accent.
+
+   The only class selector in tier 1, and it is here because no
+   variable can express it: --nav-item-color paints files and folders
+   with one brush, and the file explorer exposes nothing that
+   separates them. --nav-collapse-icon-color above handles the arrow,
+   since only folders have one; the label itself needs the selector.
+
+   var(--text-accent) rather than a palette token, so this resolves
+   to strike in dark and the darker strike-day in light without being
+   written twice.
+
+   Worth watching against the 5% yellow ceiling: in a deep vault the
+   sidebar is mostly folder names, and this is the one change that
+   could push a screenshot over on its own. Folders are clickable, so
+   it does not break the "strike means interactive" rule — but if it
+   turns out to be too much, dropping the label back to --text-normal
+   and keeping only the yellow arrow gets most of the effect for a
+   fraction of the yellow. */
+.nav-folder-title {
+  color: var(--text-accent);
 }
 
 /* Status colours (--text-error, --text-success, --color-red …) are
@@ -565,7 +597,7 @@ body {
      the net contrast loss is far smaller than it looks:
 
        no wash   12.6:1
-       0.12      9.6:1   ← here
+       0.12      9.5:1   ← here
        0.18      8.1:1
 
      Body text stays above the 7:1 enhanced threshold well past any
