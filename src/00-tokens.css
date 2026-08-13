@@ -24,6 +24,15 @@
   --ptr-strike-h: 43;   --ptr-strike-s: 100%;  --ptr-strike-l: 74%;
   --ptr-verdigris-h: 170; --ptr-verdigris-s: 31%; --ptr-verdigris-l: 57%;
 
+  /* Bare RGB channels, for the same reason. Obsidian's callout system
+     takes triples rather than colours — it composites them itself at
+     several opacities — and cast shadows need an alpha the packed hex
+     cannot carry. Same values as above, comma-separated. */
+  --ptr-abyss-rgb:     18, 21, 27;
+  --ptr-mist-rgb:      168, 179, 193;
+  --ptr-strike-rgb:    255, 217, 122;
+  --ptr-verdigris-rgb: 111, 179, 168;
+
   /* Geometry */
   --ptr-radius-s: 4px;
   --ptr-radius-m: 8px;
@@ -67,4 +76,9 @@
 
   --ptr-strike-day-h: 40;    --ptr-strike-day-s: 90%; --ptr-strike-day-l: 30%;
   --ptr-verdigris-day-h: 170; --ptr-verdigris-day-s: 45%; --ptr-verdigris-day-l: 32%;
+
+  --ptr-ink-rgb:           43, 51, 62;
+  --ptr-shadow-rgb:        93, 106, 122;
+  --ptr-strike-day-rgb:    145, 99, 8;
+  --ptr-verdigris-day-rgb: 45, 118, 106;
 }

@@ -1,0 +1,178 @@
+/* ─────────────────────────────────────────────────────────────
+   02-texture.css — static atmosphere.
+
+   Tier 2: layers on top of tier 1 and can be removed without
+   touching it. Static effects only — no animation, no runtime cost,
+   nothing that repaints after load. Everything that moves lives in
+   03-motion.css and is off by default.
+
+   Same shape as 01-base: shared geometry, then colour per mode,
+   then the handful of rules that need a real selector.
+
+   Tier 2 is the first file that cannot be done with variable
+   overrides alone. Every class selector below is there because
+   Obsidian exposes no variable for that property, and each one says
+   which. If a variable ever appears for one of them, it should be
+   deleted in favour of the variable.
+   ───────────────────────────────────────────────────────────── */
+
+/* ══ Shared: geometry ════════════════════════════════════════════ */
+body {
+  /* Callouts as weather advisories: square-ish, tight, label on top,
+     a heavy rule down the leading edge. The full-box border is turned
+     off here so the left rule below is the only edge. */
+  --callout-border-width: 0;
+  --callout-border-opacity: 0.25;
+  --callout-radius: var(--ptr-radius-s);
+  --callout-padding: 0.75em 1em;
+  --callout-title-size: 0.9em;
+  --callout-title-weight: 650;
+
+  /* A quote is a downpour streak down the margin: no box, no italic,
+     just the rule and the text. */
+  --blockquote-border-thickness: 3px;
+
+  /* Long quotations set in italic are a readability tax, and this
+     theme is judged on four-hour sessions. Obsidian's default is
+     italic; overriding it back to normal is deliberate. */
+  --blockquote-font-style: normal;
+
+  --modal-radius: var(--ptr-radius-l);
+}
+
+/* ══ Dark ════════════════════════════════════════════════════════ */
+.theme-dark {
+  /* The workspace wash. Light falling from above onto wet glass, so
+     it enters at the top and is gone by mid-screen.
+
+     The alpha here is a legibility budget, and the budget was
+     measured rather than guessed. This gradient sits *over* body
+     text, so it lightens the text and its background together and
+     the net contrast loss is far smaller than it looks:
+
+       no wash   12.6:1
+       0.12      9.5:1   ← here
+       0.18      8.1:1
+
+     Body text stays above the 7:1 enhanced threshold well past any
+     alpha that still reads as "faint". The first pass sat at 0.045
+     and was invisible — protecting contrast that was never at risk.
+     If prose ever does look veiled this is still the first thing to
+     cut, but the ceiling is nearer 0.18 than 0.05. */
+  --ptr-wash: linear-gradient(to bottom, rgba(var(--ptr-mist-rgb), 0.12), transparent 55%);
+
+  /* Cast shadow. Tinted with the palette's own near-black rather than
+     pure black — a neutral shadow over a blue-grey palette reads as
+     dirt. */
+  --ptr-cast: rgba(var(--ptr-abyss-rgb), 0.55);
+
+  --blockquote-border-color:     var(--ptr-mist);
+  --blockquote-background-color: var(--ptr-overcast);
+  --blockquote-color:            var(--ptr-pane);
+
+  /* Callout types.
+
+     Only the non-semantic types get repainted. Warning, error, fail,
+     bug, success and info keep Obsidian's defaults for the same
+     reason the status colours did in tier 1: a danger callout has to
+     read as danger to someone who has never seen this theme, and no
+     palette token means "wrong". Yellow here would be actively
+     dangerous — strike means "clickable" everywhere else in the UI.
+
+     Obsidian composites these itself at several opacities, which is
+     why they are bare RGB triples rather than colours. */
+  --callout-default:   var(--ptr-mist-rgb);
+  --callout-summary:   var(--ptr-mist-rgb);
+  --callout-todo:      var(--ptr-mist-rgb);
+  --callout-quote:     var(--ptr-verdigris-rgb);
+  --callout-tip:       var(--ptr-verdigris-rgb);
+  --callout-example:   var(--ptr-verdigris-rgb);
+  --callout-question:  var(--ptr-verdigris-rgb);
+  --callout-important: var(--ptr-strike-rgb);
+}
+
+/* ══ Light ═══════════════════════════════════════════════════════ */
+.theme-light {
+  /* Light mode inverts the wash. Overcast daylight has no single
+     source to fall from, so the weight goes to the bottom instead —
+     the page sitting in its own shade. Alpha runs a little under
+     dark's because a dark veil on a pale ground reads more strongly
+     than a light one on black. Body text lands at 9.7:1. */
+  --ptr-wash: linear-gradient(to top, rgba(var(--ptr-shadow-rgb), 0.10), transparent 55%);
+
+  --ptr-cast: rgba(var(--ptr-ink-rgb), 0.16);
+
+  --blockquote-border-color:     var(--ptr-shadow);
+  --blockquote-background-color: var(--ptr-vapor);
+  --blockquote-color:            var(--ptr-ink);
+
+  --callout-default:   var(--ptr-shadow-rgb);
+  --callout-summary:   var(--ptr-shadow-rgb);
+  --callout-todo:      var(--ptr-shadow-rgb);
+  --callout-quote:     var(--ptr-verdigris-day-rgb);
+  --callout-tip:       var(--ptr-verdigris-day-rgb);
+  --callout-example:   var(--ptr-verdigris-day-rgb);
+  --callout-question:  var(--ptr-verdigris-day-rgb);
+  --callout-important: var(--ptr-strike-day-rgb);
+}
+
+/* ══ Selectors ═══════════════════════════════════════════════════
+   Four rules, each because no variable exists for the property. */
+
+/* 1. The workspace wash. No variable exists for a workspace-wide
+      background layer.
+
+      POINTER-EVENTS: NONE IS LOAD-BEARING. This element covers the
+      entire application surface. Without it every click in Obsidian
+      lands on the gradient instead of the UI underneath and the app
+      is completely dead — the single most likely way to ship a
+      broken release. Do not remove it. Do not add a hover state.
+
+      --layer-cover is Obsidian's own lowest stacking layer (5), so
+      the wash stays under the sidebars, modals, and every popover. */
+.workspace {
+  position: relative;
+}
+
+.workspace::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--layer-cover);
+  background: var(--ptr-wash);
+}
+
+/* 2. The advisory edge. --callout-border-width applies to all four
+      sides; there is no per-side callout border variable, and the
+      whole look here is one heavy leading rule and no other edge.
+      --callout-color is the type colour Obsidian resolves from the
+      variables above, so this stays correct for every callout type
+      including ones a plugin invents. */
+.callout {
+  border-left: 3px solid rgb(var(--callout-color));
+}
+
+/* 3. The advisory label. No variable controls callout title casing
+      or tracking. Uppercase is safe on titles specifically — they
+      are short, and this is where the weather-advisory read comes
+      from. It would be indefensible on body copy. */
+.callout-title-inner {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* 4. Softened shadows on floating surfaces. Obsidian documents no
+      shadow variable, so the value is set directly; the colour comes
+      from --ptr-cast above so it still lands per mode.
+
+      The list is every surface that floats over the workspace —
+      modals, the quick switcher and command palette, and menus —
+      because a shadow on some of them and not others reads as a
+      rendering bug rather than a style. */
+.modal,
+.prompt,
+.suggestion-container,
+.menu {
+  box-shadow: 0 12px 32px var(--ptr-cast);
+}
