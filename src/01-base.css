@@ -3,32 +3,240 @@
 
    Tier 1: always on. Ships alone as a complete, usable theme.
 
-   SCAFFOLD STATE: this is the minimum mapping needed to prove the
-   build/reload loop works. The full variable sweep and the
-   .theme-light pass are the next chunk of work.
+   Two layers, in this order:
+
+     1. The base ramp and accent channels. Obsidian derives most of
+        its own variables from --color-base-* and --accent-h/s/l, so
+        setting these recolors hundreds of surfaces we never name —
+        including UI that ships in future versions.
+     2. Named overrides for everything the derivation gets wrong for
+        Petrichor, or that carries palette intent the ramp cannot.
+
+   Layer 2 assignments come after layer 1 in the same block and win.
+   Keep that order.
+
+   The .theme-light pass is still outstanding.
    ───────────────────────────────────────────────────────────── */
 
 .theme-dark {
-  /* Surfaces */
+  /* ── 1. Ramp ────────────────────────────────────────────────
+     Obsidian's neutral ramp runs 00 (darkest in dark mode) to 100
+     (lightest). Eight palette tokens across twelve stops means
+     stops double up; the ramp stays monotonic, which is all the
+     derivations actually require. */
+  --color-base-00: var(--ptr-abyss);
+  --color-base-05: var(--ptr-abyss);
+  --color-base-10: var(--ptr-slate);
+  --color-base-20: var(--ptr-slate);
+  --color-base-25: var(--ptr-overcast);
+  --color-base-30: var(--ptr-overcast);
+  --color-base-35: var(--ptr-drizzle);
+  --color-base-40: var(--ptr-drizzle);
+  --color-base-50: var(--ptr-drizzle);
+  --color-base-60: var(--ptr-mist);
+  --color-base-70: var(--ptr-mist);
+  --color-base-100: var(--ptr-pane);
+
+  /* Accent channels — Obsidian computes --color-accent-1 and -2 (hover
+     and active shades) off these. Setting --color-accent alone leaves
+     those two derived shades at the stock purple. */
+  --accent-h: var(--ptr-strike-h);
+  --accent-s: var(--ptr-strike-s);
+  --accent-l: var(--ptr-strike-l);
+  --color-accent: var(--ptr-strike);
+
+  /* ── 2. Surfaces ───────────────────────────────────────────
+     Petrichor inverts Obsidian's default relationship: stock dark
+     mode makes the sidebars lighter than the editor, we make them
+     darker. The editor is the lit surface; everything around it
+     recedes. These four must stay explicit — the ramp derivation
+     produces the opposite arrangement. */
   --background-primary:       var(--ptr-slate);
   --background-primary-alt:   var(--ptr-abyss);
   --background-secondary:     var(--ptr-abyss);
   --background-secondary-alt: var(--ptr-overcast);
 
-  /* Text */
+  --background-modifier-hover:        var(--ptr-overcast);
+  --background-modifier-active-hover: var(--ptr-drizzle);
+  --background-modifier-border:       var(--ptr-drizzle);
+  --background-modifier-border-hover: var(--ptr-mist);
+  --background-modifier-border-focus: var(--ptr-strike);
+  --background-modifier-form-field:   var(--ptr-abyss);
+  --background-modifier-message:      var(--ptr-overcast);
+
+  /* ── 3. Text ───────────────────────────────────────────────── */
   --text-normal: var(--ptr-pane);
   --text-muted:  var(--ptr-mist);
   --text-faint:  var(--ptr-drizzle);
 
-  /* Accents — --ptr-strike marks things you can click, nothing else. */
-  --text-accent:        var(--ptr-strike);
-  --text-accent-hover:  var(--ptr-strike);
-  --interactive-accent: var(--ptr-strike);
+  --text-accent:       var(--ptr-strike);
+  --text-accent-hover: var(--ptr-strike);
 
-  /* Yellow is a light accent; anything sitting on it needs dark text
-     or the contrast collapses. Legibility beats mood. */
-  --text-on-accent: var(--ptr-abyss);
+  /* Strike is a light accent; anything sitting on it needs dark text
+     or the contrast collapses. Legibility beats mood. Obsidian asks
+     for both directions — -inverted is what it reaches for when it
+     knows the accent is light. */
+  --text-on-accent:          var(--ptr-abyss);
+  --text-on-accent-inverted: var(--ptr-abyss);
 
-  /* Structure */
-  --background-modifier-border: var(--ptr-drizzle);
+  --caret-color: var(--ptr-strike);
+
+  /* Translucent so the text underneath survives the fill. Selection
+     takes verdigris rather than strike to protect the yellow budget —
+     a select-all in a long note would otherwise flood the screen. */
+  --text-selection: hsla(var(--ptr-verdigris-h), var(--ptr-verdigris-s), var(--ptr-verdigris-l), 0.25);
+
+  /* The one place strike appears on something you cannot click. A
+     ==highlight== reads as marker pen; every other colour makes it
+     read as an error state. It is a wash, not a text colour, and it
+     stays well under the yellow budget in practice. */
+  --text-highlight-bg: hsla(var(--ptr-strike-h), var(--ptr-strike-s), var(--ptr-strike-l), 0.28);
+
+  /* ── 4. Interactive ────────────────────────────────────────── */
+  --interactive-normal:       var(--ptr-overcast);
+  --interactive-hover:        var(--ptr-drizzle);
+  --interactive-accent:       var(--ptr-strike);
+  --interactive-accent-hover: var(--ptr-strike);
+
+  /* ── 5. Links and tags ─────────────────────────────────────
+     Split by the palette's own division of labour: verdigris carries
+     in-note navigation (internal links, tags), strike carries links
+     that leave the vault plus UI accent. This is also what keeps a
+     screenshot under the 5% yellow ceiling — a note dense with
+     internal links would blow straight through it otherwise. */
+  --link-color:                var(--ptr-verdigris);
+  --link-color-hover:          var(--ptr-verdigris);
+  --link-unresolved-color:     var(--ptr-mist);
+  --link-unresolved-opacity:   0.6;
+  --link-external-color:       var(--ptr-strike);
+  --link-external-color-hover: var(--ptr-strike);
+
+  --tag-color:            var(--ptr-verdigris);
+  --tag-color-hover:      var(--ptr-verdigris);
+  --tag-background:       var(--ptr-overcast);
+  --tag-background-hover: var(--ptr-drizzle);
+  --tag-border-color:     var(--ptr-drizzle);
+  --tag-radius:           var(--ptr-radius-s);
+
+  /* ── 6. Headings ───────────────────────────────────────────
+     The scale has to still read as a scale at h5/h6, which is where
+     stock Obsidian flattens out. Size carries the hierarchy at the
+     top, colour takes over at the bottom: h1–h4 sit at full pane,
+     h5–h6 drop to mist so they separate from body text by weight and
+     tone rather than by a size difference too small to perceive. */
+  --h1-color: var(--ptr-pane);
+  --h2-color: var(--ptr-pane);
+  --h3-color: var(--ptr-pane);
+  --h4-color: var(--ptr-pane);
+  --h5-color: var(--ptr-mist);
+  --h6-color: var(--ptr-mist);
+
+  --h1-size: 1.75em;
+  --h2-size: 1.45em;
+  --h3-size: 1.25em;
+  --h4-size: 1.1em;
+  --h5-size: 1em;
+  --h6-size: 0.9em;
+
+  --h1-weight: 650;
+  --h2-weight: 600;
+  --h3-weight: 600;
+  --h4-weight: 600;
+  --h5-weight: 600;
+  --h6-weight: 600;
+
+  --h6-variant: small-caps;
+
+  /* Leading tightens as the heading grows — a 1.75em line at body
+     leading looks unset. */
+  --h1-line-height: 1.2;
+  --h2-line-height: 1.25;
+  --h3-line-height: 1.3;
+
+  /* The #'s themselves, in live preview. Faint enough to ignore. */
+  --heading-formatting: var(--ptr-drizzle);
+
+  /* ── 7. Code ───────────────────────────────────────────────
+     Deliberately near-monochrome. Two accents will not carry a
+     conventional seven-colour syntax scheme, and inventing five more
+     hues would break the palette to serve a minority of notes.
+     Structure comes from weight of colour, not hue: identifiers at
+     full pane, syntactic furniture receding to mist, the two accents
+     marking the parts you actually scan for. */
+  --code-background: var(--ptr-overcast);
+  --code-size:       0.9em;
+
+  --code-normal:      var(--ptr-pane);
+  --code-comment:     var(--ptr-mist);
+  --code-punctuation: var(--ptr-mist);
+  --code-operator:    var(--ptr-mist);
+  --code-keyword:     var(--ptr-verdigris);
+  --code-string:      var(--ptr-verdigris);
+  --code-function:    var(--ptr-pane);
+  --code-property:    var(--ptr-pane);
+  --code-tag:         var(--ptr-verdigris);
+  --code-value:       var(--ptr-pane);
+  --code-important:   var(--ptr-strike);
+
+  /* ── 8. Tables ─────────────────────────────────────────────
+     Row banding is the lightest touch that still lets the eye track
+     across a wide row: one step off the editor background, no more. */
+  --table-header-background:       var(--ptr-overcast);
+  --table-header-background-hover: var(--ptr-drizzle);
+  --table-header-color:            var(--ptr-mist);
+  --table-text-color:              var(--ptr-pane);
+  --table-row-alt-background:      var(--ptr-overcast);
+  --table-row-background-hover:    var(--ptr-drizzle);
+  --table-border-color:            var(--ptr-drizzle);
+  --table-header-border-color:     var(--ptr-drizzle);
+
+  /* ── 9. Window chrome ──────────────────────────────────────
+     All of it drops back to abyss so the editor is the only lit
+     surface in the frame. */
+  --titlebar-background:         var(--ptr-abyss);
+  --titlebar-background-focused: var(--ptr-abyss);
+  --titlebar-border-color:       var(--ptr-drizzle);
+  --titlebar-text-color:         var(--ptr-mist);
+  --titlebar-text-color-focused: var(--ptr-pane);
+
+  --ribbon-background:           var(--ptr-abyss);
+  --ribbon-background-collapsed: var(--ptr-abyss);
+
+  --status-bar-background:   var(--ptr-abyss);
+  --status-bar-border-color: var(--ptr-drizzle);
+  --status-bar-text-color:   var(--ptr-mist);
+
+  --tab-container-background:       var(--ptr-abyss);
+  --tab-background-active:          var(--ptr-slate);
+  --tab-text-color:                 var(--ptr-mist);
+  --tab-text-color-active:          var(--ptr-mist);
+  --tab-text-color-focused:         var(--ptr-mist);
+  --tab-text-color-focused-active:  var(--ptr-pane);
+  --tab-divider-color:              var(--ptr-drizzle);
+  --tab-outline-color:              var(--ptr-drizzle);
+
+  --divider-color:       var(--ptr-drizzle);
+  --divider-color-hover: var(--ptr-strike);
+
+  --scrollbar-bg:              transparent;
+  --scrollbar-thumb-bg:        var(--ptr-drizzle);
+  --scrollbar-active-thumb-bg: var(--ptr-mist);
+
+  /* ── 10. Graph ─────────────────────────────────────────────
+     The checklist singles graph view out because accents disappear
+     against dark backgrounds here — nodes are small and unlabelled
+     at distance. Lines stay quiet, nodes stay bright, and focus is
+     the one thing that gets strike. */
+  --graph-line:            var(--ptr-drizzle);
+  --graph-node:            var(--ptr-pane);
+  --graph-text:            var(--ptr-mist);
+  --graph-node-unresolved: var(--ptr-drizzle);
+  --graph-node-focused:    var(--ptr-strike);
+  --graph-node-tag:        var(--ptr-verdigris);
+  --graph-node-attachment: var(--ptr-mist);
 }
+
+/* Status colours (--text-error, --text-success, --color-red …) are
+   left at Obsidian's defaults on purpose. They are semantic before
+   they are decorative: a sync failure has to read as a failure, and
+   no palette token means "wrong". */

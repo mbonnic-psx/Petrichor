@@ -16,6 +16,14 @@
   --ptr-strike:    #ffd97a; /* lightning accent — interactive ONLY       */
   --ptr-verdigris: #6fb3a8; /* secondary accent — tags, internal links   */
 
+  /* The two accents, decomposed into HSL channels. Not new colors —
+     these round-trip to the hex above. Two things need the channels
+     rather than the packed value: Obsidian derives --color-accent-1/-2
+     from --accent-h/s/l, and translucent fills (selection, highlight)
+     need an alpha slot a hex token cannot provide. */
+  --ptr-strike-h: 43;   --ptr-strike-s: 100%;  --ptr-strike-l: 74%;
+  --ptr-verdigris-h: 170; --ptr-verdigris-s: 31%; --ptr-verdigris-l: 57%;
+
   /* Geometry */
   --ptr-radius-s: 4px;
   --ptr-radius-m: 8px;
