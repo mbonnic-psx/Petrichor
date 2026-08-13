@@ -18,7 +18,7 @@ in both modes, and every accent colour was measured rather than eyeballed.
 Petrichor. *(Not yet listed in the community browser.)*
 
 **Manually** — download `theme.css` and `manifest.json` from the
-[latest release](https://github.com/mbonnic-psx/obsidian-petrichor/releases)
+[latest release](https://github.com/mbonnic-psx/Petrichor/releases)
 into `YourVault/.obsidian/themes/Petrichor/`, then select Petrichor under
 Settings → Appearance.
 
