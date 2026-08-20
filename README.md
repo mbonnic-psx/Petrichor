@@ -37,24 +37,39 @@ softened shadows on anything that floats. No animation, no runtime cost.
 
 ## Rain
 
-The rain is opt-in and the theme never switches it on by itself. It is gated
-behind a `petrichor-rain` class on `<body>`.
+Rain is opt-in and the theme never switches it on by itself. Everything in the
+motion tier is gated behind a `petrichor-rain` class on `<body>`, and a single
+switch drives both effects — turning on the rain brings the lightning with it.
 
-A toggle via the [Style Settings](https://github.com/mgmeyers/obsidian-style-settings)
-plugin is planned for after 1.0. Until then there is no persistent switch — to
-try it in the current session, open the developer console with `Ctrl+Shift+I`
-(`Cmd+Opt+I` on macOS) and run:
+**The switch.** Install
+[Style Settings](https://github.com/mgmeyers/obsidian-style-settings), then
+Settings → Style Settings → Petrichor → *Rain*. It persists across reloads and
+registers an Obsidian command, so you can bind a hotkey under Settings →
+Hotkeys and call the weather off mid-paragraph.
+
+The plugin is not a dependency. Without it no settings block is read, no class
+is ever set, and the theme is exactly what it is with it — complete, and dry by
+default. What the plugin adds is the switch, not the theme.
+
+**Without the plugin** you can still try the rain for the current session. Open
+the developer console (`Ctrl+Shift+I`, or `Cmd+Opt+I` on macOS) and run:
 
 ```js
 document.body.classList.add('petrichor-rain')
 ```
 
-It clears on reload.
+That clears on the next reload, and it is the only route available: Obsidian
+themes are CSS-only, and CSS cannot put a class on `<body>` by itself. A
+persistent switch needs the plugin.
 
 **Reduced motion is respected completely.** With `prefers-reduced-motion` set,
 the rain is never painted at all — not merely paused. Frozen streaks pinned
 across an editor would be worse than no rain, and ambient rainfall is exactly
 the kind of drifting motion that triggers vestibular symptoms.
+
+One consequence worth knowing in advance: if you have reduced motion enabled,
+the toggle will appear to do nothing at all. That is the feature working, not a
+broken switch.
 
 ## Palette
 

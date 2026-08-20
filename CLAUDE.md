@@ -54,7 +54,7 @@ Each tier layers on the previous one and can be disabled independently.
 
 1. **Base** (`01-base.css`) — recolor via Obsidian's own CSS variables. Always on. Ships alone as a complete, usable theme.
 2. **Texture** (`02-texture.css`) — static effects only: faint vertical gradient on the workspace, callouts styled as weather advisories, blockquotes with a downpour-streak left border, softened modal shadows. No animation, no runtime cost.
-3. **Motion** (`03-motion.css`) — animated rainfall overlay and irregular lightning flashes. **Off by default.** Gated behind `body.petrichor-rain`, which the user opts into via the Style Settings toggle declared in `04-style-settings.css`, or a snippet if they do not have the plugin.
+3. **Motion** (`03-motion.css`) — animated rainfall overlay and irregular lightning flashes. **Off by default.** Gated behind `body.petrichor-rain`, which the user opts into via the Style Settings toggle declared in `04-style-settings.css`. That is the only persistent route — CSS cannot set a class on `<body>`, so without the plugin the class can only be applied from the devtools console, and it clears on reload.
 
 If a change to tier 2 or 3 requires touching tier 1, stop and reconsider — the tiers are supposed to be additive.
 
