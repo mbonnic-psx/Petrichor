@@ -1,0 +1,44 @@
+/* ─────────────────────────────────────────────────────────────
+   04-style-settings.css — the Style Settings panel.
+
+   Not a fourth tier. This file paints nothing and overrides
+   nothing; it is metadata. The Style Settings plugin scans every
+   stylesheet Obsidian loads out of themes/, snippets/ and
+   plugins/ for an @settings comment and builds a settings pane
+   from the YAML inside it. Delete this file and the theme renders
+   identically — only the switch disappears.
+
+   That switch is the one 03-motion.css has been waiting for.
+   body.petrichor-rain gets set by the class-toggle below rather
+   than by the theme itself, so the default stays off and the
+   choice stays the user's. Until now, turning the rain on meant a
+   devtools one-liner that cleared on the next reload.
+
+   addCommand additionally registers the toggle as an Obsidian
+   command, so it can carry a hotkey — weather you can call off in
+   one keystroke when a paragraph stops cooperating.
+
+   The plugin is NOT a dependency. Without it installed no
+   @settings block is ever read, no class is ever set, and the
+   theme is exactly what it is today: complete, correct, and dry.
+   ───────────────────────────────────────────────────────────── */
+
+/* @settings
+
+name: Petrichor
+id: petrichor
+settings:
+    -
+        id: petrichor-reduced-motion-note
+        title: Reduced motion is respected
+        description: "If your system asks for reduced motion, the rain is never painted at all. The toggle below will appear to do nothing, and that is deliberate — a frozen field of streaks pinned across the editor is worse than a theme that stays still."
+        type: info-text
+    -
+        id: petrichor-rain
+        title: Rain
+        description: "Animated rainfall and irregular lightning across the whole window. Off by default. Compositor-only — transform and opacity, never layout — so it costs nothing while you type."
+        type: class-toggle
+        default: false
+        addCommand: true
+
+*/
