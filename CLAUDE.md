@@ -21,11 +21,12 @@ The theme sells a feeling, but it is judged on readability. It is built for four
 ├── LICENSE
 ├── screenshot.png       # 1000×600+, primary marketing asset
 └── src/
-    ├── 00-tokens.css    # palette + spacing/radius variables ONLY
-    ├── 01-base.css      # Obsidian variable overrides
-    ├── 02-texture.css   # static rain texture, callouts, blockquotes
-    ├── 03-motion.css    # animated rain + lightning (opt-in)
-    └── build.sh         # concatenates src/*.css → theme.css
+    ├── 00-tokens.css          # palette + spacing/radius variables ONLY
+    ├── 01-base.css            # Obsidian variable overrides
+    ├── 02-texture.css         # static rain texture, callouts, blockquotes
+    ├── 03-motion.css          # animated rain + lightning (opt-in)
+    ├── 04-style-settings.css  # @settings block — metadata, NOT a tier
+    └── build.sh               # concatenates src/*.css → theme.css
 ```
 
 `theme.css` is a build artifact. Edit the matching file in `src/`, then run `./src/build.sh`. Never edit `theme.css` directly — the next build will silently erase the change.
@@ -53,9 +54,11 @@ Each tier layers on the previous one and can be disabled independently.
 
 1. **Base** (`01-base.css`) — recolor via Obsidian's own CSS variables. Always on. Ships alone as a complete, usable theme.
 2. **Texture** (`02-texture.css`) — static effects only: faint vertical gradient on the workspace, callouts styled as weather advisories, blockquotes with a downpour-streak left border, softened modal shadows. No animation, no runtime cost.
-3. **Motion** (`03-motion.css`) — animated rainfall overlay and irregular lightning flashes. **Off by default.** Gated behind `body.petrichor-rain`, which the user opts into via a snippet or Style Settings.
+3. **Motion** (`03-motion.css`) — animated rainfall overlay and irregular lightning flashes. **Off by default.** Gated behind `body.petrichor-rain`, which the user opts into via the Style Settings toggle declared in `04-style-settings.css`, or a snippet if they do not have the plugin.
 
 If a change to tier 2 or 3 requires touching tier 1, stop and reconsider — the tiers are supposed to be additive.
+
+`04-style-settings.css` is not a fourth tier. It paints nothing and overrides nothing; it is the `@settings` comment block the Style Settings plugin parses to build the rain toggle. Delete it and the theme renders identically — only the switch disappears. It is not a dependency either: without the plugin no block is read, no class is set, and the theme is complete on its own.
 
 ## Hard rules
 
@@ -113,7 +116,7 @@ Obsidian theme manifests are leaner than plugin manifests — there is no descri
 
 Do not add these unless asked:
 
-- Style Settings plugin configuration blocks (planned, post-1.0 — that is where the rain toggle eventually lives)
+- Style Settings knobs beyond the rain toggle — the `@settings` block itself ships in `04-style-settings.css`, but a rain-intensity slider and a lightning toggle separate from rain were both weighed and deliberately left out. Lightning stays fused to rain: splitting the class was free before 1.0 and is breaking after.
 - Alternate color variants beyond dark/light
 - Custom or bundled fonts
 - Anything that requires a plugin to be installed in order to look correct
