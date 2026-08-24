@@ -232,8 +232,8 @@ body {
   /* Folders take the lightning accent — see the selector at the foot
      of this file. Only folders have a collapse arrow, so this one is
      a genuine folders-only variable and needs no selector. */
-  --nav-collapse-icon-color:           var(--ptr-strike);
-  --nav-collapse-icon-color-collapsed: var(--ptr-strike);
+  --nav-collapse-icon-color:           var(--ptr-verdigris);
+  --nav-collapse-icon-color-collapsed: var(--ptr-verdigris);
 
   --scrollbar-thumb-bg:        var(--ptr-drizzle);
   --scrollbar-active-thumb-bg: var(--ptr-mist);
@@ -241,14 +241,24 @@ body {
   /* ── 10. Graph ─────────────────────────────────────────────
      The checklist singles graph view out because accents disappear
      against dark backgrounds here — nodes are small and unlabelled
-     at distance. Lines stay quiet, nodes stay bright, and focus is
-     the one thing that gets strike. */
+     at distance. Lines stay quiet and focus is the one thing that
+     gets strike.
+
+     Notes take verdigris rather than pane. A field of near-white
+     dots is the brightest thing the theme puts on screen, and the
+     graph is a view you scan rather than read — the green sits
+     back without going dim (8.0:1 on abyss).
+
+     Verdigris was the tag colour, so tags take the pane that notes
+     vacated. The five node classes have to stay tellable apart at
+     four pixels across, which means five distinct values and no
+     reuse: verdigris, pane, mist, drizzle, strike. */
   --graph-line:            var(--ptr-drizzle);
-  --graph-node:            var(--ptr-pane);
+  --graph-node:            var(--ptr-verdigris);
   --graph-text:            var(--ptr-mist);
   --graph-node-unresolved: var(--ptr-drizzle);
   --graph-node-focused:    var(--ptr-strike);
-  --graph-node-tag:        var(--ptr-verdigris);
+  --graph-node-tag:        var(--ptr-pane);
   --graph-node-attachment: var(--ptr-mist);
 }
 
@@ -405,27 +415,30 @@ body {
   --divider-color:       var(--ptr-graphite);
   --divider-color-hover: var(--ptr-strike-day);
 
-  --nav-collapse-icon-color:           var(--ptr-strike-day);
-  --nav-collapse-icon-color-collapsed: var(--ptr-strike-day);
+  --nav-collapse-icon-color:           var(--ptr-verdigris-day);
+  --nav-collapse-icon-color-collapsed: var(--ptr-verdigris-day);
 
   --scrollbar-thumb-bg:        var(--ptr-graphite);
   --scrollbar-active-thumb-bg: var(--ptr-shadow);
 
   /* ── 10. Graph ─────────────────────────────────────────────
      The dark-mode problem inverts: nodes now risk being too pale to
-     see rather than too dark. Nodes go to full ink, and unresolved
-     drops to graphite — still visible on daylight, unlike a muted
-     grey that would disappear. */
+     see rather than too dark. Unresolved drops to graphite — still
+     visible on daylight, unlike a muted grey that would disappear.
+
+     Notes take the darker verdigris, mirroring dark mode, and tags
+     take the ink that notes vacated. Same rule as above: five node
+     classes, five distinct values. */
   --graph-line:            var(--ptr-graphite);
-  --graph-node:            var(--ptr-ink);
+  --graph-node:            var(--ptr-verdigris-day);
   --graph-text:            var(--ptr-shadow);
   --graph-node-unresolved: var(--ptr-graphite);
   --graph-node-focused:    var(--ptr-strike-day);
-  --graph-node-tag:        var(--ptr-verdigris-day);
+  --graph-node-tag:        var(--ptr-ink);
   --graph-node-attachment: var(--ptr-shadow);
 }
 
-/* Folder names in the lightning accent.
+/* Folder names in the secondary accent.
 
    The only class selector in tier 1, and it is here because no
    variable can express it: --nav-item-color paints files and folders
@@ -433,19 +446,22 @@ body {
    separates them. --nav-collapse-icon-color above handles the arrow,
    since only folders have one; the label itself needs the selector.
 
-   var(--text-accent) rather than a palette token, so this resolves
-   to strike in dark and the darker strike-day in light without being
-   written twice.
+   var(--link-color) rather than a palette token, so this resolves to
+   verdigris in dark and the darker verdigris-day in light without
+   being written twice.
 
-   Worth watching against the 5% yellow ceiling: in a deep vault the
-   sidebar is mostly folder names, and this is the one change that
-   could push a screenshot over on its own. Folders are clickable, so
-   it does not break the "strike means interactive" rule — but if it
-   turns out to be too much, dropping the label back to --text-normal
-   and keeping only the yellow arrow gets most of the effect for a
-   fraction of the yellow. */
+   This was strike until the yellow ceiling caught up with it. In a
+   deep vault the sidebar is mostly folder names, and a column of
+   them was the single biggest block of yellow on screen — enough to
+   push a screenshot over 5% on its own. Verdigris carries the same
+   meaning at a fraction of the cost to the eye, and folders read as
+   navigation rather than as the loudest thing in the window.
+
+   The collapse arrow above moved with it. Only folders have one, so
+   leaving it strike would have put a yellow arrow beside every green
+   label — the row has to read as one thing. */
 .nav-folder-title {
-  color: var(--text-accent);
+  color: var(--link-color);
 }
 
 /* Status colours (--text-error, --text-success, --color-red …) are
