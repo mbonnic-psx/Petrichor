@@ -10,7 +10,7 @@ four-hour writing sessions, not for screenshots — where atmosphere and
 legibility conflict, legibility wins. Body text holds better than 9:1 contrast
 in both modes, and every accent colour was measured rather than eyeballed.
 
-<!-- screenshot.png goes here once shot:  ![Petrichor](screenshot.png)  -->
+![Petrichor — a note in reading mode, dark, with the rain overlay on](screenshot.png)
 
 ## Install
 
