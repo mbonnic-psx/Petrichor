@@ -11,10 +11,10 @@
 
 :root {
   /* Palette — see CLAUDE.md for the role of each token. */
-  --ptr-abyss:     #12151b; /* deepest background, sidebars              */
-  --ptr-slate:     #1b2029; /* primary editor background                 */
-  --ptr-overcast:  #252c37; /* panels, modals, code blocks               */
-  --ptr-drizzle:   #3a4553; /* borders, dividers, inactive UI            */
+  --ptr-abyss:     #0c0e12; /* deepest background, sidebars              */
+  --ptr-slate:     #151920; /* primary editor background                 */
+  --ptr-overcast:  #1f252e; /* panels, modals, code blocks               */
+  --ptr-drizzle:   #35404d; /* borders, dividers, inactive UI            */
   --ptr-mist:      #a8b3c1; /* muted and secondary text                  */
   --ptr-pane:      #dce3ec; /* normal text — daylight through wet glass  */
   --ptr-strike:    #ffd97a; /* lightning accent — interactive ONLY       */
@@ -32,7 +32,7 @@
      takes triples rather than colours — it composites them itself at
      several opacities — and cast shadows need an alpha the packed hex
      cannot carry. Same values as above, comma-separated. */
-  --ptr-abyss-rgb:     18, 21, 27;
+  --ptr-abyss-rgb:     12, 14, 18;
   --ptr-mist-rgb:      168, 179, 193;
   --ptr-strike-rgb:    255, 217, 122;
   --ptr-verdigris-rgb: 111, 179, 168;
