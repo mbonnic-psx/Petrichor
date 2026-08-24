@@ -12,6 +12,8 @@ in both modes, and every accent colour was measured rather than eyeballed.
 
 ![Petrichor — a note in reading mode, dark, with the rain overlay on](screenshot.png)
 
+![Code, tables, links and tags — near-monochrome syntax highlighting, yellow reserved for what you can click](screenshot-code-table.png)
+
 ## Install
 
 **From Obsidian** — Settings → Appearance → Themes → Manage, then search for
